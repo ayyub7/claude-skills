@@ -1,0 +1,38 @@
+{
+  "name": "ayyub-skills",
+  "description": "Practical Claude skills for creators and small online businesses: voice, video, e-commerce and workflow.",
+  "owner": {
+    "name": "ayyub7",
+    "url": "https://github.com/ayyub7"
+  },
+  "plugins": [
+    {
+      "name": "voice-audio",
+      "source": "./plugins/voice-audio",
+      "description": "Voiceover, TTS, sound effects, music and free stock media: ElevenLabs, VoiceLab (Uzbek/Russian), Fish Audio, Pixabay.",
+      "version": "1.0.0",
+      "category": "productivity"
+    },
+    {
+      "name": "video-studio",
+      "source": "./plugins/video-studio",
+      "description": "Motion graphics from code, AI avatars, AI clips and images, local ComfyUI, After Effects scripting.",
+      "version": "1.0.0",
+      "category": "productivity"
+    },
+    {
+      "name": "ecommerce-scraping",
+      "source": "./plugins/ecommerce-scraping",
+      "description": "Dropshipping product research, AliExpress to Shopify import, anti-block scraping, Telegram bots and Mini Apps.",
+      "version": "1.0.0",
+      "category": "productivity"
+    },
+    {
+      "name": "creator-workflow",
+      "source": "./plugins/creator-workflow",
+      "description": "Promo pipeline (research, script, video, scheduling), a cost-first tool router and a 'go' continue command.",
+      "version": "1.0.0",
+      "category": "productivity"
+    }
+  ]
+}

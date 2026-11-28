@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Motion piece</title>
+<!-- Every pixel is a pure function of time: window.seek(t). Preview: open in a browser. Render: render.py file.html out.mp4 -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0E0E10; --ink:#F4F2EE; --accent:#FF5A1F; --muted:#8A8A90; }
+  html,body { margin:0; background:#000; overflow:hidden; }
+  #stage { position:relative; overflow:hidden; background:var(--bg); color:var(--ink); font-family:Geist, Inter, system-ui, sans-serif; transform-origin:0 0; }
+  .abs { position:absolute; left:0; top:0; will-change:transform,opacity; }
+  .word { display:inline-block; white-space:pre; }
+</style></head>
+<body><div id="stage"></div>
+<script>
+const CONFIG = {
+  width: 1080, height: 1920, fps: 30, duration: 8, bpm: 120,
+  palette: { bg:'#0E0E10', ink:'#F4F2EE', accent:'#FF5A1F' },
+  texts: {
+    uz: { hook:'Tez. Ishonchli.', product:'Mahsulot', line:'Sizning shioringiz', cta:'@yourbrand' },
+    ru: { hook:'Быстро. Надёжно.', product:'Продукт', line:'Ваш слоган', cta:'@yourbrand' },
+    en: { hook:'Fast. Reliable.', product:'Your Product', line:'Your tagline here', cta:'@yourbrand' } }
+};
+CONFIG.text = CONFIG.texts[new URLSearchParams(location.search).get('lang')||'uz'] || CONFIG.texts.uz;
+const W = CONFIG.width, H = CONFIG.height, BEAT = 60 / CONFIG.bpm;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const prog=(t,start,dur)=>clamp((t-start)/dur);
+const easeOutExpo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const easeInOutCubic=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function spring(x,{zeta=.75,omega=12}={}){ if(x<=0)return 0; const wd=omega*Math.sqrt(1-zeta*zeta);
+  return 1-Math.exp(-zeta*omega*x)*(Math.cos(wd*x)+(zeta*omega/wd)*Math.sin(wd*x)); }
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const stage=document.getElementById('stage');
+stage.style.width=W+'px'; stage.style.height=H+'px';
+Object.entries(CONFIG.palette).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v));
+function el(tag,css,html=''){const e=document.createElement(tag);e.className='abs';Object.assign(e.style,css);e.innerHTML=html;stage.appendChild(e);return e;}
+function setT(e,{x=0,y=0,s=1,r=0,o=1,blur=0}){e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+  e.style.opacity=o; e.style.filter=blur>0.05?`blur(${blur}px)`:'none';}
+const hookWords = CONFIG.text.hook.split(' ').map(w=>el('div',{fontSize:'150px',fontWeight:800,letterSpacing:'-0.04em'},`<span class="word">${w}</span>`));
+function fitText(e,maxW){let fs=parseFloat(e.style.fontSize);while(e.scrollWidth>maxW&&fs>40){fs-=4;e.style.fontSize=fs+'px';}}
+document.fonts.ready.then(()=>{hookWords.forEach(e=>fitText(e,W-220));});
+hookWords.forEach(e=>fitText(e,W-220));
+const shape = el('div',{width:'40px',height:'40px',background:'var(--accent)',borderRadius:'50%'});
+const barH=[0.45,0.7,0.95,0.6];
+const bars = barH.map(()=>el('div',{width:'120px',height:'10px',background:'var(--ink)',borderRadius:'14px'}));
+const title = el('div',{fontSize:'120px',fontWeight:800,letterSpacing:'-0.04em',width:W+'px',textAlign:'center'},CONFIG.text.product);
+const sub   = el('div',{fontSize:'56px',fontWeight:400,color:'var(--muted)',width:W+'px',textAlign:'center'},CONFIG.text.line);
+const cta   = el('div',{fontSize:'48px',fontWeight:600,color:'var(--accent)',width:W+'px',textAlign:'center'},CONFIG.text.cta);
+window.DURATION = CONFIG.duration; window.FPS = CONFIG.fps; window.WIDTH=W; window.HEIGHT=H;
+window.seek = function(t){
+  hookWords.forEach((e,i)=>{
+    const tin=i*BEAT*.5, a=spring(t-tin), out=easeInOutCubic(prog(t,1.6,0.35));
+    const vel=Math.abs(spring(t-tin+0.02)-a)*40;
+    setT(e,{x:110, y:H*.36+i*170+(1-a)*120 - out*80, o:clamp(a*1.2)*(1-out), blur:vel*6});
+  });
+  const g=easeOutExpo(prog(t,1.95,0.9)), p=easeInOutCubic(prog(t,2.8,0.7)), f=easeInOutCubic(prog(t,3.5,0.5));
+  const size=lerp(40,900,g), w=lerp(size,860,p), h=lerp(size,140,p);
+  shape.style.width=w+'px'; shape.style.height=lerp(h,14,f)+'px'; shape.style.borderRadius=Math.min(w,h)/2+'px';
+  const sx=W/2-w/2, sy=lerp(lerp(H*.62,H/2-h/2,g),H*.72,f);
+  const gone=easeInOutCubic(prog(t,5.4,0.4));
+  setT(shape,{x:sx,y:sy,o:t<1.95?clamp((t-1.8)/.15):1-gone});
+  bars.forEach((e,i)=>{
+    const a=spring(t-3.9-i*BEAT*.25,{zeta:.8}), hh=barH[i]*700*a;
+    e.style.height=Math.max(10,hh)+'px';
+    setT(e,{x:W/2-430+i*230+50, y:H*.72-hh, o:(t>3.9?1:0)*(1-gone)});
+  });
+  const e1=spring(t-5.8), e2=spring(t-6.1), e3=spring(t-6.4), end=easeInOutCubic(prog(t,CONFIG.duration-0.35,0.35));
+  setT(title,{y:H*.42+(1-e1)*80, o:clamp(e1)*(1-end)});
+  setT(sub,{y:H*.42+150+(1-e2)*60, o:clamp(e2)*(1-end)});
+  setT(cta,{y:H*.42+260+(1-e3)*60, o:clamp(e3)*(1-end)});
+};
+function fit(){ if(location.search.includes('render'))return; const k=Math.min(innerWidth/W,innerHeight/H); stage.style.transform=`scale(${k})`; }
+addEventListener('resize',fit); fit();
+if(!location.search.includes('render')){ const t0=performance.now(); (function loop(){ seek(((performance.now()-t0)/1000)%CONFIG.duration); requestAnimationFrame(loop);})(); }
+else seek(0);
+</script></body></html>

@@ -1,0 +1,18 @@
+{
+  "name": "voice-audio",
+  "version": "1.0.0",
+  "description": "Voiceover, TTS, sound effects, music and free stock media: ElevenLabs, VoiceLab (Uzbek/Russian), Fish Audio, Pixabay.",
+  "author": {
+    "name": "ayyub7",
+    "url": "https://github.com/ayyub7"
+  },
+  "homepage": "https://github.com/ayyub7/claude-skills",
+  "repository": "https://github.com/ayyub7/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "creator",
+    "voice",
+    "audio"
+  ]
+}

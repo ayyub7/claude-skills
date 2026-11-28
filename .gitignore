@@ -1,0 +1,11 @@
+dist/
+__pycache__/
+*.pyc
+.env
+*.key
+*_key.ini
+keys.ini
+.browser-profile/
+scraped.json
+ids.json
+.DS_Store

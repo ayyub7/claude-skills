@@ -1,0 +1,17 @@
+{
+  "name": "creator-workflow",
+  "version": "1.0.0",
+  "description": "Promo pipeline (research, script, video, scheduling), a cost-first tool router and a 'go' continue command.",
+  "author": {
+    "name": "ayyub7",
+    "url": "https://github.com/ayyub7"
+  },
+  "homepage": "https://github.com/ayyub7/claude-skills",
+  "repository": "https://github.com/ayyub7/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "creator",
+    "workflow"
+  ]
+}
