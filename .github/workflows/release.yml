@@ -2,8 +2,6 @@ name: release
 on:
   release:
     types: [published]
-  push:
-    tags: ["v*"]
 permissions:
   contents: write
 jobs:
@@ -15,7 +13,7 @@ jobs:
       - name: Attach one zip per skill to the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --generate-notes
           gh release upload "$TAG" dist/*.zip --clobber
